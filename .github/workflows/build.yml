@@ -1,0 +1,39 @@
+name: Build MemeCraft 3.2.0
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip mod archive
+        run: |
+          unzip -o "*.zip" -d mod_src
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Setup Gradle 9.8.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.8.0
+
+      - name: Build mod jar
+        working-directory: mod_src
+        run: gradle build --no-daemon
+
+      - name: Upload built jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: memecraft-3.2.0-jar
+          path: mod_src/build/libs/memecraft-3.2.0.jar
